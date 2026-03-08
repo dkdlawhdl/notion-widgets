@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Digital Clock Widget</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    background: var(--bg);
+    font-family: 'Outfit', sans-serif;
+    overflow: hidden;
+  }
+
+  .clock-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    padding: 20px 32px;
+  }
+
+  .time-row {
+    display: flex;
+    align-items: baseline;
+    gap: 4px;
+  }
+
+  .time-digits {
+    font-size: 52px;
+    font-weight: 600;
+    color: var(--text);
+    letter-spacing: 2px;
+    line-height: 1;
+  }
+
+  .time-separator {
+    font-size: 48px;
+    font-weight: 300;
+    color: var(--accent);
+    animation: blink 1s ease-in-out infinite;
+    line-height: 1;
+  }
+
+  .time-period {
+    font-size: 16px;
+    font-weight: 400;
+    color: var(--accent);
+    margin-left: 6px;
+    letter-spacing: 1px;
+  }
+
+  .date-row {
+    font-size: 13px;
+    font-weight: 300;
+    color: var(--subtext);
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+  }
+
+  @keyframes blink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.3; }
+  }
+</style>
+</head>
+<body>
+<div class="clock-container">
+  <div class="time-row">
+    <span class="time-digits" id="hours">00</span>
+    <span class="time-separator">:</span>
+    <span class="time-digits" id="minutes">00</span>
+    <span class="time-period" id="period">AM</span>
+  </div>
+  <div class="date-row" id="date">2026년 1월 1일 월요일</div>
+</div>
+
+<script>
+  // URL 파라미터로 색상 커스터마이징
+  // 사용법: ?bg=1a1a2e&text=ffffff&accent=e94560&subtext=a0a0b0&format=24
+  const params = new URLSearchParams(window.location.search);
+
+  const bg = '#' + (params.get('bg') || 'ffffff');
+  const text = '#' + (params.get('text') || '2d2d2d');
+  const accent = '#' + (params.get('accent') || 'e8966d');
+  const subtext = '#' + (params.get('subtext') || '999999');
+  const is24 = params.get('format') === '24';
+
+  document.documentElement.style.setProperty('--bg', bg);
+  document.documentElement.style.setProperty('--text', text);
+  document.documentElement.style.setProperty('--accent', accent);
+  document.documentElement.style.setProperty('--subtext', subtext);
+
+  if (is24) {
+    document.getElementById('period').style.display = 'none';
+  }
+
+  const days = ['일요일', '월요일', '화요일', '수요일', '목요일', '금요일', '토요일'];
+
+  function updateClock() {
+    const now = new Date();
+    let h = now.getHours();
+    const m = String(now.getMinutes()).padStart(2, '0');
+    const period = h >= 12 ? 'PM' : 'AM';
+
+    if (!is24) {
+      h = h % 12 || 12;
+    }
+
+    document.getElementById('hours').textContent = String(h).padStart(2, '0');
+    document.getElementById('minutes').textContent = m;
+    document.getElementById('period').textContent = period;
+
+    const year = now.getFullYear();
+    const month = now.getMonth() + 1;
+    const date = now.getDate();
+    const day = days[now.getDay()];
+    document.getElementById('date').textContent = `${year}년 ${month}월 ${date}일 ${day}`;
+  }
+
+  updateClock();
+  setInterval(updateClock, 1000);
+</script>
+</body>
+</html>
