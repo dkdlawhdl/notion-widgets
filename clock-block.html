@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Block Clock Widget</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@400;700&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    background: var(--bg);
+    font-family: 'Outfit', sans-serif;
+    overflow: hidden;
+  }
+
+  .clock-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .blocks {
+    display: flex;
+    gap: 6px;
+  }
+
+  .block {
+    background: var(--block-bg);
+    color: var(--block-text);
+    border-radius: var(--radius);
+    width: var(--block-size);
+    height: var(--block-size);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: var(--digit-size);
+    font-weight: 700;
+    line-height: 1;
+    position: relative;
+  }
+
+  .day-label {
+    background: var(--label-bg);
+    color: var(--label-text);
+    font-size: var(--label-size);
+    font-weight: 700;
+    padding: 3px 12px;
+    border-radius: 4px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    position: absolute;
+    bottom: -4px;
+    right: -4px;
+  }
+</style>
+</head>
+<body>
+
+<div class="clock-wrap">
+  <div class="blocks">
+    <div class="block" id="hours">05</div>
+    <div class="block" id="minutes">
+      41
+      <span class="day-label" id="day">SATURDAY</span>
+    </div>
+  </div>
+</div>
+
+<script>
+  const params = new URLSearchParams(window.location.search);
+
+  const bg = '#' + (params.get('bg') || 'ffffff');
+  const blockBg = '#' + (params.get('block_bg') || '2d5a3d');
+  const blockText = '#' + (params.get('block_text') || 'ffffff');
+  const labelBg = '#' + (params.get('label_bg') || '2d5a3d');
+  const labelText = '#' + (params.get('label_text') || 'ffffff');
+  const blockSize = (params.get('size') || '80') + 'px';
+  const digitSize = (params.get('digit_size') || '36') + 'px';
+  const labelSize = (params.get('label_size') || '8') + 'px';
+  const radius = (params.get('radius') || '12') + 'px';
+  const is24 = params.get('format') !== '12';
+
+  document.documentElement.style.setProperty('--bg', bg);
+  document.documentElement.style.setProperty('--block-bg', blockBg);
+  document.documentElement.style.setProperty('--block-text', blockText);
+  document.documentElement.style.setProperty('--label-bg', labelBg);
+  document.documentElement.style.setProperty('--label-text', labelText);
+  document.documentElement.style.setProperty('--block-size', blockSize);
+  document.documentElement.style.setProperty('--digit-size', digitSize);
+  document.documentElement.style.setProperty('--label-size', labelSize);
+  document.documentElement.style.setProperty('--radius', radius);
+
+  const daysEN = ['SUNDAY','MONDAY','TUESDAY','WEDNESDAY','THURSDAY','FRIDAY','SATURDAY'];
+  const daysKO = ['일요일','월요일','화요일','수요일','목요일','금요일','토요일'];
+  const lang = params.get('lang') || 'en';
+
+  function updateClock() {
+    const now = new Date();
+    let h = now.getHours();
+    const m = String(now.getMinutes()).padStart(2, '0');
+
+    if (!is24) {
+      h = h % 12 || 12;
+    }
+
+    document.getElementById('hours').textContent = String(h).padStart(2, '0');
+
+    const minEl = document.getElementById('minutes');
+    const dayEl = document.getElementById('day');
+    
+    // Keep only text node for minutes, preserve day-label span
+    const textNodes = Array.from(minEl.childNodes).filter(n => n.nodeType === 3);
+    textNodes.forEach(n => n.remove());
+    minEl.insertBefore(document.createTextNode(m), dayEl);
+
+    dayEl.textContent = lang === 'ko' ? daysKO[now.getDay()] : daysEN[now.getDay()];
+  }
+
+  updateClock();
+  setInterval(updateClock, 1000);
+</script>
+</body>
+</html>
